@@ -1,0 +1,1488 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تسجيل بيانات الطالب (الدراسة الصباحية) في كلية التربية للعلوم الصرفة</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --warning-color: #f39c12;
+            --info-color: #9b59b6;
+        }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Tajawal', sans-serif;
+        }
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--info-color));
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .form-container {
+            display: none;
+            background-color: white;
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .form-container.active {
+            display: block;
+        }
+        .form-title {
+            color: var(--dark-color);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid var(--primary-color);
+            font-size: 1.8rem;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-secondary {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        .btn-secondary:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-accent {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        .btn-accent:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .btn-warning {
+            background-color: var(--warning-color);
+            color: white;
+        }
+        .btn-warning:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            height: 10px;
+            overflow: hidden;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            width: 20%;
+            transition: width 0.5s ease;
+        }
+        .tab-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            gap: 10px;
+        }
+        .tab {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-color: #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .tab.active {
+            background-color: var(--primary-color);
+            color: white;
+            transform: scale(1.1);
+        }
+        .tab.completed {
+            background-color: var(--secondary-color);
+            color: white;
+        }
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+            font-size: 14px;
+            border-top: 1px solid #ddd;
+        }
+        /* Sheet specific colors */
+        #sheet1 {
+            border-top: 5px solid var(--primary-color);
+        }
+        #sheet2 {
+            border-top: 5px solid var(--secondary-color);
+        }
+        #sheet3 {
+            border-top: 5px solid var(--warning-color);
+        }
+        #sheet4 {
+            border-top: 5px solid var(--info-color);
+        }
+        #sheet5 {
+            border-top: 5px solid var(--accent-color);
+        }
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+            #sheet4 .form-grid {
+                display: flex;
+                flex-direction: column;
+            }
+            #sheet4 .form-group {
+                grid-column: span 1 !important;
+                width: 100%;
+            }
+            #sheet4 .form-group input,
+            #sheet4 .form-group select,
+            #sheet4 .form-group textarea {
+                width: 100%;
+            }
+            #sheet4 .form-group[style*="grid-column: span 3"] > div {
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+            .tab-indicator {
+                gap: 8px;
+            }
+            .tab {
+                width: 26px;
+                height: 26px;
+                font-size: 0.9rem;
+            }
+        }
+        /* Error message styling */
+        .error-message {
+            color: #f39c12; /* لون أصفر للتحذير */
+            font-size: 12px;
+            display: block;
+            margin-top: 5px;
+            font-weight: 500;
+        }
+        /* Print Section Styling */
+        .print-section {
+            background: white;
+            padding: 30px;
+            margin: 20px auto;
+            max-width: 900px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            border-radius: 10px;
+        }
+        .print-section h1, .print-section h2 {
+            text-align: center;
+            color: var(--dark-color);
+        }
+        .print-section h2 {
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 5px;
+            margin-top: 20px;
+        }
+        .print-section div[style*="flex"] {
+            margin-bottom: 10px;
+            line-height: 1.8;
+        }
+        .print-section strong {
+            flex: 0 0 40%;
+            text-align: right;
+            min-width: 150px;
+        }
+        .print-section div[style*="flex"] > div {
+            flex: 1;
+            padding-right: 15px;
+        }
+        /* Pledge Section Styling */
+        .pledge-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .pledge-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+        .pledge-item input[type="checkbox"] {
+            margin-top: 6px;
+        }
+        .pledge-item label {
+            margin: 0;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>نظام تسجيل بيانات الطالب (الدراسة الصباحية) في كلية التربية للعلوم الصرفة</h1>
+            <p>الرجاء ملء جميع الحقول المطلوبة بدقة</p>
+        </header>
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <div class="tab-indicator">
+            <div class="tab active" data-tab="1">1</div>
+            <div class="tab" data-tab="2">2</div>
+            <div class="tab" data-tab="3">3</div>
+            <div class="tab" data-tab="4">4</div>
+            <div class="tab" data-tab="5">5</div>
+            <div class="tab" data-tab="6">6</div>
+        </div>
+        <!-- Sheet 1: Personal Information -->
+        <div id="sheet1" class="form-container active">
+            <h2 class="form-title">المعلومات الشخصية</h2>
+            <form id="personalInfoForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="studentName">الاسم الطالب</label>
+                        <input type="text" id="studentName" name="studentName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fatherName">الاسم الاب</label>
+                        <input type="text" id="fatherName" name="fatherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grandfatherName">الاسم الجد</label>
+                        <input type="text" id="grandfatherName" name="grandfatherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="greatGrandfatherName">الاسم الجد الرابع</label>
+                        <input type="text" id="greatGrandfatherName" name="greatGrandfatherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="familyName">اسم العائلة (اللقب)</label>
+                        <input type="text" id="familyName" name="familyName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="studentNameEn">اسم الطالب بالإنجليزية</label>
+                        <input type="text" id="studentNameEn" name="studentNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fatherNameEn">اسم الأب بالإنجليزية</label>
+                        <input type="text" id="fatherNameEn" name="fatherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="grandfatherNameEn">اسم الجد بالإنجليزية</label>
+                        <input type="text" id="grandfatherNameEn" name="grandfatherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="greatGrandfatherNameEn">اسم الجد الرابع بالإنجليزية</label>
+                        <input type="text" id="greatGrandfatherNameEn" name="greatGrandfatherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherName">اسم الأم</label>
+                        <input type="text" id="motherName" name="motherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherFatherName">اسم أب الأم</label>
+                        <input type="text" id="motherFatherName" name="motherFatherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherGrandfatherName">اسم جد الأم</label>
+                        <input type="text" id="motherGrandfatherName" name="motherGrandfatherName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherNameEn">اسم الأم بالإنجليزية</label>
+                        <input type="text" id="motherNameEn" name="motherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherFatherNameEn">اسم أب الأم بالإنجليزية</label>
+                        <input type="text" id="motherFatherNameEn" name="motherFatherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="motherGrandfatherNameEn">اسم جد الأم بالإنجليزية</label>
+                        <input type="text" id="motherGrandfatherNameEn" name="motherGrandfatherNameEn" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="gender">الجنس</label>
+                        <select id="gender" name="gender" required>
+                            <option value="">اختر الجنس</option>
+                            <option value="ذكر">ذكر</option>
+                            <option value="أنثى">أنثى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="maritalStatus">الحالة الاجتماعية</label>
+                        <select id="maritalStatus" name="maritalStatus" required>
+                            <option value="">اختر الحالة</option>
+                            <option value="أعزب">أعزب</option>
+                            <option value="متزوج">متزوج</option>
+                            <option value="مطلق">مطلق</option>
+                            <option value="أرمل">أرمل</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationality">الجنسية</label>
+                        <select id="nationality" name="nationality" required>
+                            <option value="">اختر الجنسية</option>
+                            <option value="عراقي">عراقي</option>
+                            <option value="أجنبي">أجنبي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationalityType">نوع الجنسية</label>
+                        <select id="nationalityType" name="nationalityType" required>
+                            <option value="">اختر النوع</option>
+                            <option value="محلي">محلي</option>
+                            <option value="مجنس">مجنس</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="ethnicity">القومية</label>
+                        <select id="ethnicity" name="ethnicity" required>
+                            <option value="">اختر القومية</option>
+                            <option value="عربي">عربي</option>
+                            <option value="كردي">كردي</option>
+                            <option value="شبك">شبك</option>
+                            <option value="تركماني">تركماني</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="religion">الديانة</label>
+                        <select id="religion" name="religion" required>
+                            <option value="">اختر الديانة</option>
+                            <option value="مسلم">مسلم</option>
+                            <option value="مسيحي">مسيحي</option>
+                            <option value="يهودي">يهودي</option>
+                            <option value="صابئي">صابئي</option>
+                            <option value="بهائي">بهائي</option>
+                            <option value="ايزيدي">ايزيدي</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthPlace">محل الولادة</label>
+                        <select id="birthPlace" name="birthPlace" required>
+                            <option value="">اختر محل الولادة</option>
+                            <option value="بغداد">بغداد</option>
+                            <option value="اربيل">اربيل</option>
+                            <option value="الانبار">الانبار</option>
+                            <option value="البصرة">البصرة</option>
+                            <option value="الديوانية">الديوانية</option>
+                            <option value="السليمانية">السليمانية</option>
+                            <option value="المثنى">المثنى</option>
+                            <option value="النجف">النجف</option>
+                            <option value="بابل">بابل</option>
+                            <option value="حلبجة">حلبجة</option>
+                            <option value="دهوك">دهوك</option>
+                            <option value="ديالى">ديالى</option>
+                            <option value="ذي قار">ذي قار</option>
+                            <option value="صلاح الدين">صلاح الدين</option>
+                            <option value="كربلاء">كربلاء</option>
+                            <option value="كركوك">كركوك</option>
+                            <option value="ميسان">ميسان</option>
+                            <option value="نينوى">نينوى</option>
+                            <option value="واسط">واسط</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="birthDate">تاريخ الولادة</label>
+                        <input type="date" id="birthDate" name="birthDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="bloodType">فصيلة الدم</label>
+                        <select id="bloodType" name="bloodType" required>
+                            <option value="">اختر فصيلة الدم</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="button" class="btn btn-primary" id="nextToSheet2">التالي</button>
+                </div>
+            </form>
+        </div>
+        <!-- Sheet 2: Address Information -->
+        <div id="sheet2" class="form-container">
+            <h2 class="form-title">عنوان السكن</h2>
+            <form id="addressForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="province">المحافظة</label>
+                        <select id="province" name="province" required>
+                            <option value="">اختر المحافظة</option>
+                            <option value="بغداد">بغداد</option>
+                            <option value="اربيل">اربيل</option>
+                            <option value="الانبار">الانبار</option>
+                            <option value="البصرة">البصرة</option>
+                            <option value="الديوانية">الديوانية</option>
+                            <option value="السليمانية">السليمانية</option>
+                            <option value="المثنى">المثنى</option>
+                            <option value="النجف">النجف</option>
+                            <option value="بابل">بابل</option>
+                            <option value="حلبجة">حلبجة</option>
+                            <option value="دهوك">دهوك</option>
+                            <option value="ديالى">ديالى</option>
+                            <option value="ذي قار">ذي قار</option>
+                            <option value="صلاح الدين">صلاح الدين</option>
+                            <option value="كربلاء">كربلاء</option>
+                            <option value="كركوك">كركوك</option>
+                            <option value="ميسان">ميسان</option>
+                            <option value="نينوى">نينوى</option>
+                            <option value="واسط">واسط</option>
+                            <option value="أخرى">أخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="district">القضاء</label>
+                        <input type="text" id="district" name="district" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="neighborhood">الحي</label>
+                        <input type="text" id="neighborhood" name="neighborhood" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="alley">الزقاق</label>
+                        <input type="text" id="alley" name="alley" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="area">المحلة</label>
+                        <input type="text" id="area" name="area" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="houseNumber">رقم الدار</label>
+                        <input type="text" id="houseNumber" name="houseNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="phoneNumber">رقم الهاتف</label>
+                        <input type="tel" id="phoneNumber" name="phoneNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="housingFormNumber">رقم استمارة بطاقة السكن</label>
+                        <input type="text" id="housingFormNumber" name="housingFormNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="housingSequence">التسلسل لبطاقة السكن</label>
+                        <input type="text" id="housingSequence" name="housingSequence" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="housingIssueDate">تاريخ إصدار بطاقة السكن</label>
+                        <input type="date" id="housingIssueDate" name="housingIssueDate" required>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="button" class="btn btn-warning" id="backToSheet1">السابق</button>
+                    <button type="button" class="btn btn-primary" id="nextToSheet3">التالي</button>
+                </div>
+            </form>
+        </div>
+        <!-- Sheet 3: Nationality Information -->
+        <div id="sheet3" class="form-container">
+            <h2 class="form-title">معلومات الجنسية</h2>
+            <form id="nationalityForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="civilId">رقم البطاقة الموحدة</label>
+                        <input type="text" id="civilId" name="civilId" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="civilIdSerial">الرقم التسلسلي للبطاقة الموحدة</label>
+                        <input type="text" id="civilIdSerial" name="civilIdSerial" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="civilIdIssuePlace">الجهة المصدرة للبطاقة الموحدة</label>
+                        <input type="text" id="civilIdIssuePlace" name="civilIdIssuePlace" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="civilIdIssueDate">تاريخ إصدار البطاقة الموحدة</label>
+                        <input type="date" id="civilIdIssueDate" name="civilIdIssueDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="civilIdExpiryDate">تاريخ انتهاء البطاقة الموحدة</label>
+                        <input type="date" id="civilIdExpiryDate" name="civilIdExpiryDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="civilIdFamilyNumber">رقم العائلة للبطاقة الموحدة</label>
+                        <input type="text" id="civilIdFamilyNumber" name="civilIdFamilyNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="nationalityCertificate">رقم شهادة الجنسية العراقية إن وجدت</label>
+                        <input type="text" id="nationalityCertificate" name="nationalityCertificate">
+                    </div>
+                    <div class="form-group">
+                        <label for="certificateIssueDate">تاريخ الإصدار</label>
+                        <input type="date" id="certificateIssueDate" name="certificateIssueDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="certificateIssuePlace">محل الإصدار</label>
+                        <input type="text" id="certificateIssuePlace" name="certificateIssuePlace">
+                    </div>
+                    <div class="form-group">
+                        <label for="isEmployee">هل انت موظف</label>
+                        <select id="isEmployee" name="isEmployee" required>
+                            <option value="لا">لا</option>
+                            <option value="نعم">نعم</option>
+                        </select>
+                    </div>
+                    <div class="form-group" id="departmentGroup" style="display: none;">
+                        <label for="department">الدائرة التي تعمل بها</label>
+                        <input type="text" id="department" name="department">
+                    </div>
+                    <div class="form-group">
+                        <label for="isGraduate">هل انت مجاز دراسيا</label>
+                        <select id="isGraduate" name="isGraduate" required>
+                            <option value="لا">لا</option>
+                            <option value="نعم">نعم</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="button" class="btn btn-warning" id="backToSheet2">السابق</button>
+                    <button type="button" class="btn btn-primary" id="nextToSheet4">التالي</button>
+                </div>
+            </form>
+        </div>
+        <!-- Sheet 4: School Information -->
+        <div id="sheet4" class="form-container">
+            <h2 class="form-title">معلومات المدرسة</h2>
+            <form id="schoolForm">
+                <div class="form-grid">
+                    <div class="form-group" style="grid-column: span 3;">
+                        <label for="fullNameArabic">الاسم الطالب الرباعي بالعربي بالكامل</label>
+                        <input type="text" id="fullNameArabic" name="fullNameArabic" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <label for="admissionChannel">نوع قناة القبول</label>
+                        <select id="admissionChannel" name="admissionChannel" required>
+                            <option value="">اختر نوع القناة</option>
+                            <option value="القبول المركزي - العامة">القبول المركزي - العامة</option>
+                            <option value="القبول المركزي - ذوي شهداء الحشد الشعبي">القبول المركزي - ذوي شهداء الحشد الشعبي</option>
+                            <option value="القبول المركزي - ذوي شهداء النظام البائد">القبول المركزي - ذوي شهداء النظام البائد</option>
+                            <option value="القبول المركزي - ذوي شهداء ضحايا الارهاب">القبول المركزي - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="اعتراضات - لم يقدموا قبولاً مركزياً - العامة">اعتراضات - لم يقدموا قبولاً مركزياً - العامة</option>
+                            <option value="اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء الحشد الشعبي">اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء الحشد الشعبي</option>
+                            <option value="اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء النظام البائد">اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء النظام البائد</option>
+                            <option value="اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء ضحايا الارهاب">اعتراضات - لم يقدموا قبولاً مركزياً - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="اعتراضات - معدل 75% فما فوق (معاهد) - العامة">اعتراضات - معدل 75% فما فوق (معاهد) - العامة</option>
+                            <option value="اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء الحشد الشعبي">اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء الحشد الشعبي</option>
+                            <option value="اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء النظام البائد">اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء النظام البائد</option>
+                            <option value="اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء ضحايا الارهاب">اعتراضات - معدل 75% فما فوق (معاهد) - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="اعتراضات - تقديم مسبق بدون قبول - العامة">اعتراضات - تقديم مسبق بدون قبول - العامة</option>
+                            <option value="اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء الحشد الشعبي">اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء الحشد الشعبي</option>
+                            <option value="اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء النظام البائد">اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء النظام البائد</option>
+                            <option value="اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء ضحايا الارهاب">اعتراضات - تقديم مسبق بدون قبول - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="القبول المباشر">القبول المباشر</option>
+                            <option value="قبول الموظفين المتميزين - العامة">قبول الموظفين المتميزين - العامة</option>
+                            <option value="قبول الموظفين المتميزين - ذوي شهداء الحشد الشعبي">قبول الموظفين المتميزين - ذوي شهداء الحشد الشعبي</option>
+                            <option value="قبول الموظفين المتميزين - ذوي شهداء النظام البائد">قبول الموظفين المتميزين - ذوي شهداء النظام البائد</option>
+                            <option value="قبول الموظفين المتميزين - ذوي شهداء ضحايا الارهاب">قبول الموظفين المتميزين - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="قبول حفظة القرآن الكريم">قبول حفظة القرآن الكريم</option>
+                            <option value="قبول خريجي الإعدادية الإسلامية">قبول خريجي الإعدادية الإسلامية</option>
+                            <option value="قبول الطلبة المسرعين">قبول الطلبة المسرعين</option>
+                            <option value="قبول الأوائل - الإعدادية المهنية - العامة">قبول الأوائل - الإعدادية المهنية - العامة</option>
+                            <option value="قبول الأوائل - الإعدادية المهنية - ذوي شهداء الحشد الشعبي">قبول الأوائل - الإعدادية المهنية - ذوي شهداء الحشد الشعبي</option>
+                            <option value="قبول الأوائل - الإعدادية المهنية - ذوي شهداء النظام البائد">قبول الأوائل - الإعدادية المهنية - ذوي شهداء النظام البائد</option>
+                            <option value="قبول الأوائل - الإعدادية المهنية - ذوي شهداء ضحايا الارهاب">قبول الأوائل - الإعدادية المهنية - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="قبول الأوائل 10% - خريجي المعاهد">قبول الأوائل 10% - خريجي المعاهد</option>
+                            <option value="قبول المعلمين المجازين - العامة">قبول المعلمين المجازين - العامة</option>
+                            <option value="قبول المعلمين المجازين - ذوي شهداء الحشد الشعبي">قبول المعلمين المجازين - ذوي شهداء الحشد الشعبي</option>
+                            <option value="قبول المعلمين المجازين - ذوي شهداء النظام البائد">قبول المعلمين المجازين - ذوي شهداء النظام البائد</option>
+                            <option value="قبول المعلمين المجازين - ذوي شهداء ضحايا الارهاب">قبول المعلمين المجازين - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="قبول خريجي المتميزين وكلية بغداد - العامة">قبول خريجي المتميزين وكلية بغداد - العامة</option>
+                            <option value="قبول خريجي المتميزين وكلية بغداد - ذوي شهداء الحشد الشعبي">قبول خريجي المتميزين وكلية بغداد - ذوي شهداء الحشد الشعبي</option>
+                            <option value="قبول خريجي المتميزين وكلية بغداد - ذوي شهداء النظام البائد">قبول خريجي المتميزين وكلية بغداد - ذوي شهداء النظام البائد</option>
+                            <option value="قبول خريجي المتميزين وكلية بغداد - ذوي شهداء ضحايا الارهاب">قبول خريجي المتميزين وكلية بغداد - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="قبول مدارس الموهوبين">قبول مدارس الموهوبين</option>
+                            <option value="التعليم الحكومي الخاص الصباحي - السنة السابقة 1">التعليم الحكومي الخاص الصباحي - السنة السابقة 1</option>
+                            <option value="التعليم الحكومي الخاص الصباحي - السنة السابقة 2">التعليم الحكومي الخاص الصباحي - السنة السابقة 2</option>
+                            <option value="قناة النخبة">قناة النخبة</option>
+                            <option value="العراقيون الوافدون من خارج العراق">العراقيون الوافدون من خارج العراق</option>
+                            <option value="غير العراقيين (العرب)">غير العراقيين (العرب)</option>
+                            <option value="تعديل ترشيح - العامة">تعديل ترشيح - العامة</option>
+                            <option value="تعديل ترشيح - ذوي شهداء الحشد الشعبي">تعديل ترشيح - ذوي شهداء الحشد الشعبي</option>
+                            <option value="تعديل ترشيح - ذوي شهداء النظام البائد">تعديل ترشيح - ذوي شهداء النظام البائد</option>
+                            <option value="تعديل ترشيح - ذوي شهداء ضحايا الارهاب">تعديل ترشيح - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="خريجي السنة السابقة - العامة">خريجي السنة السابقة - العامة</option>
+                            <option value="خريجي السنة السابقة - ذوي شهداء الحشد الشعبي">خريجي السنة السابقة - ذوي شهداء الحشد الشعبي</option>
+                            <option value="خريجي السنة السابقة - ذوي شهداء النظام البائد">خريجي السنة السابقة - ذوي شهداء النظام البائد</option>
+                            <option value="خريجي السنة السابقة - ذوي شهداء ضحايا الارهاب">خريجي السنة السابقة - ذوي شهداء ضحايا الارهاب</option>
+                            <option value="اخرى">اخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <label for="studyBranch">الفرع الدراسي</label>
+                        <select id="studyBranch" name="studyBranch" required>
+                            <option value="">اختر الفرع الدراسي</option>
+                            <option value="علمي">علمي</option>
+                            <option value="علمي احيائي">علمي احيائي</option>
+                            <option value="علمي تطبيقي">علمي تطبيقي</option>
+                            <option value="تطبيقي">تطبيقي</option>
+                            <option value="ادبي">ادبي</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="schoolName">اسم المدرسة</label>
+                        <input type="text" id="schoolName" name="schoolName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="examNumber">الرقم الأمتحاني</label>
+                        <input type="text" id="examNumber" name="examNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="graduationYear">اختر السنة الدراسية</label>
+                        <select id="graduationYear" name="graduationYear" required>
+                            <option value="">اختر السنة</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="directorateName">اختر اسم المديرية</label>
+                        <select id="directorateName" name="directorateName" required>
+                            <option value="">اختر المديرية</option>
+                            <option value="مديرية العامة لتربية بغداد الرصافة الاولى">مديرية العامة لتربية بغداد الرصافة الاولى</option>
+                            <option value="مديرية العامة لتربية بغداد الرصافة الثانية">مديرية العامة لتربية بغداد الرصافة الثانية</option>
+                            <option value="مديرية العامة لتربية بغداد الرصافة الثالثة">مديرية العامة لتربية بغداد الرصافة الثالثة</option>
+                            <option value="مديرية العامة لتربية بغداد الكرخ الاولى">مديرية العامة لتربية بغداد الكرخ الاولى</option>
+                            <option value="مديرية العامة لتربية بغداد الكرخ الثانية">مديرية العامة لتربية بغداد الكرخ الثانية</option>
+                            <option value="مديرية العامة لتربية بغداد الكرخ الثالثة">مديرية العامة لتربية بغداد الكرخ الثالثة</option>
+                            <option value="مديرية العامة لتربية البصرة">مديرية العامة لتربية البصرة</option>
+                            <option value="مديرية العامة لتربية نينوى">مديرية العامة لتربية نينوى</option>
+                            <option value="مديرية العامة لتربية ذي قار">مديرية العامة لتربية ذي قار</option>
+                            <option value="مديرية العامة لتربية بابل">مديرية العامة لتربية بابل</option>
+                            <option value="مديرية العامة لتربية كربلاء">مديرية العامة لتربية كربلاء</option>
+                            <option value="مديرية العامة لتربية الأنبار">مديرية العامة لتربية الأنبار</option>
+                            <option value="مديرية العامة لتربية ديالى">مديرية العامة لتربية ديالى</option>
+                            <option value="مديرية العامة لتربية صلاح الدين">مديرية العامة لتربية صلاح الدين</option>
+                            <option value="مديرية العامة لتربية كركوك">مديرية العامة لتربية كركوك</option>
+                            <option value="مديرية العامة لتربية السليمانية">مديرية العامة لتربية السليمانية</option>
+                            <option value="مديرية العامة لتربية أربيل">مديرية العامة لتربية أربيل</option>
+                            <option value="مديرية العامة لتربية دهوك">مديرية العامة لتربية دهوك</option>
+                            <option value="مديرية العامة لتربية ميسان">مديرية العامة لتربية ميسان</option>
+                            <option value="مديرية العامة لتربية واسط">مديرية العامة لتربية واسط</option>
+                            <option value="مديرية العامة لتربية المثنى">مديرية العامة لتربية المثنى</option>
+                            <option value="مديرية العامة لتربية القادسية">مديرية العامة لتربية القادسية</option>
+                            <option value="مديرية العامة لتربية النجف">مديرية العامة لتربية النجف</option>
+                            <option value="اخرى">اخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="academicAchievement">اختر التحصيل الدراسي</label>
+                        <select id="academicAchievement" name="academicAchievement" required>
+                            <option value="">اختر التحصيل الدراسي</option>
+                            <option value="اعدادية">اعدادية</option>
+                            <option value="متوسطة">متوسطة</option>
+                            <option value="دبلوم">دبلوم</option>
+                            <option value="معهد المعلمين">معهد المعلمين</option>
+                         </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="generalSpecialization">اختر التخصص العام</label>
+                        <select id="generalSpecialization" name="generalSpecialization" required>
+                            <option value="">اختر التخصص العام</option>
+                            <option value="علمي">علمي</option>
+                            <option value="ادبي">ادبي</option>
+                            <option value="معهد المعلمين">معهد المعلمين</option>
+                            <option value="خريجو المعاهد التقنية الاوائل">خريجو المعاهد التقنية الاوائل</option>
+                            <option value="اخرى">اخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialization">اختر التخصص الدقيق</label>
+                        <select id="specialization" name="specialization" required>
+                            <option value="">اختر التخصص الدقيق</option>
+                            <option value="علمي">علمي</option>
+                            <option value="احيائي">احيائي</option>
+                            <option value="تطبيقي">تطبيقي</option>
+                            <option value="ادبي">ادبي</option>
+                            <option value="خريجو المعاهد التقنية الاوائل">خريجو المعاهد التقنية الاوائل</option>
+                            <option value="معهد المعلمين">معهد المعلمين</option>
+                            <option value="معهد المعلمين/ العلوم">معهد المعلمين/ العلوم</option>
+                            <option value="معهد المعلمين/ العلوم والرياضيات">معهد المعلمين/ العلوم والرياضيات</option>
+                            <option value="اخرى">اخرى</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="average">المعدل</label>
+                        <input type="number" id="average" name="average" step="0.01" min="0" max="100" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="totalScore">المجموع</label>
+                        <input type="number" id="totalScore" name="totalScore" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="attempt">المحاولة</label>
+                        <select id="attempt" name="attempt" required>
+                            <option value="">اختر المحاولة</option>
+                            <option value="الدور الاول">الدور الأول</option>
+                            <option value="الدور الثاني">الدور الثاني</option>
+                            <option value="الدور الثالث">الدور الثالث</option>
+                            <option value="الدور الرابع">الدور الرابع</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="failureYears">عدد سنوات الرسوب</label>
+                        <input type="number" id="failureYears" name="failureYears" min="0" required>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <h3 style="color: var(--dark-color); margin-bottom: 15px;">الدرجات في المواد الدراسية</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px;">
+                            <div class="form-group">
+                                <label for="islamic">الإسلامية</label>
+                                <input type="number" id="islamic" name="islamic" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="arabic">اللغة العربية</label>
+                                <input type="number" id="arabic" name="arabic" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="english">اللغة الإنجليزية</label>
+                                <input type="number" id="english" name="english" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="math">الرياضيات</label>
+                                <input type="number" id="math" name="math" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="chemistry">الكيمياء</label>
+                                <input type="number" id="chemistry" name="chemistry" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="biology">الاحياء</label>
+                                <input type="number" id="biology" name="biology" step="0.01" min="0" max="100" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="physics">الفيزياء</label>
+                                <input type="number" id="physics" name="physics" step="0.01" min="0" max="100" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <h3 style="color: #2c3e50; margin-bottom: 12px;">القسم العلمي حسب رغبة الطالب</h3>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 10px;">
+                            <div>
+                                <label for="pref1">الرغبة الأولى</label>
+                                <select id="pref1" name="pref1" required>
+                                    <option value="">اختر القسم</option>
+                                    <option value="1">علوم الحياة (1)</option>
+                                    <option value="2">علوم الكيمياء (2)</option>
+                                    <option value="3">علوم الحاسوب والذكاء الاصطناعي (3)</option>
+                                    <option value="4">علوم الرياضيات (4)</option>
+                                    <option value="5">علوم الفيزياء (5)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pref2">الرغبة الثانية</label>
+                                <select id="pref2" name="pref2" required>
+                                    <option value="">اختر القسم</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pref3">الرغبة الثالثة</label>
+                                <select id="pref3" name="pref3" required>
+                                    <option value="">اختر القسم</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pref4">الرغبة الرابعة</label>
+                                <select id="pref4" name="pref4" required>
+                                    <option value="">اختر القسم</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label for="pref5">الرغبة الخامسة</label>
+                                <select id="pref5" name="pref5" required>
+                                    <option value="">اختر القسم</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group" style="grid-column: span 3;">
+                        <label for="email">البريد الإلكتروني</label>
+                        <input type="email" id="email" name="email">
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="button" class="btn btn-warning" id="backToSheet3">السابق</button>
+                    <button type="button" class="btn btn-primary" id="nextToSheet5">التالي</button>
+                </div>
+            </form>
+        </div>
+        <!-- Sheet 5: Pledge Agreement -->
+        <div id="sheet5" class="form-container">
+            <h2 class="form-title">التعهد الخطي</h2>
+            <p style="text-align: center; color: var(--dark-color); font-weight: bold; margin-bottom: 20px;">
+                أتعهد أنا الطالب المقبول ضمن الدراسة الصباحية في كلية التربية للعلوم الصرفة / جامعة ديالى للعام الدراسي الحالي بما يلي:
+            </p>
+            <form id="pledgeForm">
+                <div class="pledge-container">
+                    <div class="pledge-item">
+                        <input type="checkbox" id="pledge1" name="pledge1" required>
+                        <label for="pledge1">أتعهد بجلب وثيقة الإعدادية خلال (30) يوم من تاريخ التقديم</label>
+                    </div>
+                    <div class="pledge-item">
+                        <input type="checkbox" id="pledge2" name="pledge2" required>
+                        <label for="pledge2">أتعهد بإكمال إجراءات التسجيل خلال فترة التسجيل المعتمدة ضمن التعليمات الواردة في دليل شؤون الطلبة والتسجيل والكتب الواردة بالتسجيل</label>
+                    </div>
+                    <div class="pledge-item">
+                        <input type="checkbox" id="pledge3" name="pledge3" required>
+                        <label for="pledge3">بخلاف ذلك، أتحمل كافة التبعات القانونية والإدارية الخاصة بتسجيلي في الكلية</label>
+                    </div>
+                </div>
+                <div class="buttons">
+                    <button type="button" class="btn btn-warning" id="backToSheet4">السابق</button>
+                    <button type="button" class="btn btn-primary" id="nextToSheet6">التالي</button>
+                </div>
+            </form>
+        </div>
+        <!-- Sheet 6: Print and Actions -->
+        <div id="sheet6" class="form-container">
+            <h2 class="form-title">طباعة وارسال البيانات</h2>
+            <p style="text-align: center; color: #666; margin-bottom: 30px;">
+                يمكنك الآن ارسال وطباعة البيانات أو إعادة تعيين النموذج، أو الخروج من النظام.
+            </p>
+            <div class="buttons" style="justify-content: center;">
+                <button type="button" class="btn btn-warning" id="backToSheet5">السابق</button>
+                <button type="button" class="btn btn-secondary" id="printDataFinal">ارسال البيانات والطباعة إلى PDF</button>
+                <button type="button" class="btn btn-warning" id="resetDataFinal">إعادة تعيين</button>
+                <button type="button" class="btn btn-accent" id="exitSystem">الخروج من الرابط</button>
+            </div>
+        </div>
+        <!-- Print Section -->
+        <div id="printSection" style="display: none;">
+            <div class="print-section">
+                <h1>بيانات الطالب المسجلة</h1>
+                <h2>المعلومات الشخصية</h2>
+                <div id="printPersonalInfo"></div>
+                <h2>عنوان السكن</h2>
+                <div id="printAddressInfo"></div>
+                <h2>معلومات الجنسية</h2>
+                <div id="printNationalityInfo"></div>
+                <h2>معلومات المدرسة</h2>
+                <div id="printSchoolInfo"></div>
+                <h2>التعهد الخطي</h2>
+                <div id="printPledgeInfo"></div>
+                <div style="text-align: center; margin-top: 50px;">
+                    <p>تم إنشاء هذا المستند بواسطة نظام تسجيل بيانات الطالب</p>
+                    <p>جميع الحقوق محفوظة &copy; <span id="copyrightYear"></span></p>
+                </div>
+            </div>
+        </div>
+        <footer>
+            <p>جميع الحقوق محفوظة &copy; <span id="currentYear"></span> - نظام تسجيل بيانات الطالب</p>
+            <p>تم التطوير بواسطة شعبة التسجيل وشؤون الطلبة</p>
+        </footer>
+    </div>
+    <!-- أول سكربت: منطق الرغبات -->
+    <script>
+        /* ---------- منطق الرغبات ---------- */
+        const sections = [
+          {value:"1", text:"علوم الحياة (1)"},
+          {value:"2", text:"علوم الكيمياء (2)"},
+          {value:"3", text:"علوم الحاسوب والذكاء الاصطناعي (3)"},
+          {value:"4", text:"علوم الرياضيات (4)"},
+          {value:"5", text:"علوم الفيزياء (5)"}
+        ];
+        const prefs = [null,
+                       document.getElementById('pref1'),
+                       document.getElementById('pref2'),
+                       document.getElementById('pref3'),
+                       document.getElementById('pref4'),
+                       document.getElementById('pref5')];
+        function fillSelect(select, options) {
+          select.innerHTML = '<option value="">اختر القسم</option>';
+          options.forEach(opt => {
+            const o = document.createElement('option');
+            o.value = opt.value;
+            o.textContent = opt.text;
+            select.appendChild(o);
+          });
+        }
+        function updateNext(index) {
+          const taken = [];
+          for (let i = 1; i < index; i++) {
+            if (prefs[i].value) taken.push(prefs[i].value);
+          }
+          const available = sections.filter(s => !taken.includes(s.value));
+          fillSelect(prefs[index], available);
+        }
+        for (let i = 1; i <= 4; i++) {
+          prefs[i].addEventListener('change', () => updateNext(i+1));
+        }
+        updateNext(2);
+    </script>
+    <!-- ثاني سكربت: التحقق من المدخلات والوظائف الأساسية -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const year = new Date().getFullYear();
+            document.getElementById('currentYear').textContent = year;
+            document.getElementById('copyrightYear').textContent = year;
+            // ملء قائمة السنوات
+            function populateGraduationYears() {
+                const select = document.getElementById('graduationYear');
+                const currentYear = new Date().getFullYear();
+                for (let i = 100; i >= 1; i--) {
+                    const year = currentYear - i;
+                    const nextYear = year + 1;
+                    const option = document.createElement('option');
+                    option.value = `${nextYear}/${year}`;
+                    option.textContent = `${nextYear}/${year}`;
+                    select.appendChild(option);
+                }
+                for (let i = 0; i <= 100; i++) {
+                    const year = currentYear + i;
+                    const nextYear = year + 1;
+                    const option = document.createElement('option');
+                    option.value = `${nextYear}/${year}`;
+                    option.textContent = `${nextYear}/${year}`;
+                    select.appendChild(option);
+                }
+            }
+            populateGraduationYears();
+            // --- منطق التحقق من المدخلات ---
+            function showError(input, message) {
+                let error = input.parentNode.querySelector('.error-message');
+                if (!error) {
+                    error = document.createElement('span');
+                    error.className = 'error-message';
+                    input.parentNode.insertBefore(error, input.nextSibling);
+                }
+                error.textContent = message;
+            }
+            function removeError(input) {
+                const error = input.parentNode.querySelector('.error-message');
+                if (error) {
+                    error.remove();
+                }
+            }
+            // التحقق من النصوص العربية فقط
+            function validateArabicText(input) {
+                const regex = /^[\u0600-\u06FF\s\p{P}\p{S}]*$/u;
+                const value = input.value;
+                if (value && !regex.test(value)) {
+                    showError(input, 'الرجاء إدخال حروف عربية فقط.');
+                    input.value = value.replace(/[^\u0600-\u06FF\s\p{P}\p{S}]/gu, '');
+                } else {
+                    removeError(input);
+                }
+            }
+            // التحقق من النصوص الإنجليزية فقط
+            function validateEnglishText(input) {
+                const regex = /^[a-zA-Z\s0-9.,;:'"!?()-]*$/;
+                const value = input.value;
+                if (value && /[^a-zA-Z\s0-9.,;:'"!?()-]/.test(value)) {
+                    showError(input, 'الرجاء إدخال الحروف الإنجليزية فقط.');
+                    input.value = value.replace(/[^a-zA-Z\s0-9.,;:'"!?()-]/g, '');
+                } else {
+                    removeError(input);
+                }
+            }
+            // التحقق من الأرقام فقط
+            function validateNumbersOnly(input) {
+                const regex = /^[0-9]*$/;
+                const value = input.value;
+                if (value && !regex.test(value)) {
+                    showError(input, 'الرجاء إدخال أرقام فقط.');
+                    input.value = value.replace(/[^0-9]/g, '');
+                } else {
+                    removeError(input);
+                }
+            }
+            // تطبيق التحقق على الحقول
+            // الحقول العربية فقط
+            const arabicTextFields = [
+                'studentName', 'fatherName', 'grandfatherName', 'greatGrandfatherName', 'familyName',
+                'district', 'fullNameArabic', 'schoolName',
+                'motherName', 'motherFatherName', 'motherGrandfatherName'
+            ];
+            arabicTextFields.forEach(id => {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.addEventListener('input', function() {
+                        validateArabicText(this);
+                    });
+                }
+            });
+            // الحقول الإنجليزية فقط
+            const englishTextFields = [
+                'studentNameEn', 'fatherNameEn', 'grandfatherNameEn', 'greatGrandfatherNameEn',
+                'motherNameEn', 'motherFatherNameEn', 'motherGrandfatherNameEn'
+            ];
+            englishTextFields.forEach(id => {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.addEventListener('input', function() {
+                        validateEnglishText(this);
+                    });
+                }
+            });
+            // الحقول الرقمية فقط
+            const numbersOnlyFields = [
+                'phoneNumber', 'housingFormNumber', 'housingSequence',
+                'civilId', 'examNumber'
+            ];
+            numbersOnlyFields.forEach(id => {
+                const field = document.getElementById(id);
+                if (field) {
+                    field.addEventListener('input', function() {
+                        validateNumbersOnly(this);
+                    });
+                }
+            });
+            // --- بقية المنطق (التنقل بين الصفحات، الطباعة، إلخ) ---
+            const tabs = document.querySelectorAll('.tab');
+            const formContainers = document.querySelectorAll('.form-container');
+            const progressBar = document.getElementById('progressBar');
+            let currentTab = 1;
+            function showTab(tabNumber) {
+                formContainers.forEach(container => container.classList.remove('active'));
+                document.getElementById(`sheet${tabNumber}`).classList.add('active');
+                tabs.forEach(tab => {
+                    tab.classList.remove('active', 'completed');
+                    const tabNum = parseInt(tab.dataset.tab);
+                    if (tabNum === tabNumber) tab.classList.add('active');
+                    else if (tabNum < tabNumber) tab.classList.add('completed');
+                });
+                progressBar.style.width = `${(tabNumber / 6) * 100}%`;
+                currentTab = tabNumber;
+            }
+            document.getElementById('nextToSheet2').addEventListener('click', function() {
+                if (validateForm('personalInfoForm')) showTab(2);
+            });
+            document.getElementById('nextToSheet3').addEventListener('click', function() {
+                if (validateForm('addressForm')) showTab(3);
+            });
+            document.getElementById('nextToSheet4').addEventListener('click', function() {
+                if (validateForm('nationalityForm')) showTab(4);
+            });
+            document.getElementById('nextToSheet5').addEventListener('click', function() {
+                if (validateForm('schoolForm')) showTab(5);
+            });
+            document.getElementById('nextToSheet6').addEventListener('click', function() {
+                if (validateForm('pledgeForm')) showTab(6);
+            });
+            document.getElementById('backToSheet1').addEventListener('click', function() { showTab(1); });
+            document.getElementById('backToSheet2').addEventListener('click', function() { showTab(2); });
+            document.getElementById('backToSheet3').addEventListener('click', function() { showTab(3); });
+            document.getElementById('backToSheet4').addEventListener('click', function() { showTab(4); });
+            document.getElementById('backToSheet5').addEventListener('click', function() { showTab(5); });
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabNumber = parseInt(this.dataset.tab);
+                    if (tabNumber < currentTab) showTab(tabNumber);
+                });
+            });
+            document.getElementById('isEmployee').addEventListener('change', function() {
+                const departmentGroup = document.getElementById('departmentGroup');
+                departmentGroup.style.display = this.value === 'نعم' ? 'block' : 'none';
+            });
+            // إرسال البيانات
+            document.getElementById('printDataFinal').addEventListener('click', function() {
+                if (!validateForm('schoolForm') || !validateForm('pledgeForm')) {
+                    alert('الرجاء ملء جميع الحقول المطلوبة.');
+                    return;
+                }
+                const dataToSave = {
+                    studentName: document.getElementById('personalInfoForm').studentName.value,
+                    fatherName: document.getElementById('personalInfoForm').fatherName.value,
+                    grandfatherName: document.getElementById('personalInfoForm').grandfatherName.value,
+                    greatGrandfatherName: document.getElementById('personalInfoForm').greatGrandfatherName.value,
+                    familyName: document.getElementById('personalInfoForm').familyName.value,
+                    studentNameEn: document.getElementById('personalInfoForm').studentNameEn.value,
+                    fatherNameEn: document.getElementById('personalInfoForm').fatherNameEn.value,
+                    grandfatherNameEn: document.getElementById('personalInfoForm').grandfatherNameEn.value,
+                    greatGrandfatherNameEn: document.getElementById('personalInfoForm').greatGrandfatherNameEn.value,
+                    motherName: document.getElementById('personalInfoForm').motherName.value,
+                    motherFatherName: document.getElementById('personalInfoForm').motherFatherName.value,
+                    motherGrandfatherName: document.getElementById('personalInfoForm').motherGrandfatherName.value,
+                    motherNameEn: document.getElementById('personalInfoForm').motherNameEn.value,
+                    motherFatherNameEn: document.getElementById('personalInfoForm').motherFatherNameEn.value,
+                    motherGrandfatherNameEn: document.getElementById('personalInfoForm').motherGrandfatherNameEn.value,
+                    gender: document.getElementById('personalInfoForm').gender.value,
+                    maritalStatus: document.getElementById('personalInfoForm').maritalStatus.value,
+                    nationality: document.getElementById('personalInfoForm').nationality.value,
+                    nationalityType: document.getElementById('personalInfoForm').nationalityType.value,
+                    ethnicity: document.getElementById('personalInfoForm').ethnicity.value,
+                    religion: document.getElementById('personalInfoForm').religion.value,
+                    birthPlace: document.getElementById('personalInfoForm').birthPlace.value,
+                    birthDate: document.getElementById('personalInfoForm').birthDate.value,
+                    bloodType: document.getElementById('personalInfoForm').bloodType.value,
+                    province: document.getElementById('addressForm').province.value,
+                    district: document.getElementById('addressForm').district.value,
+                    neighborhood: document.getElementById('addressForm').neighborhood.value,
+                    alley: document.getElementById('addressForm').alley.value || '',
+                    area: document.getElementById('addressForm').area.value || '',
+                    houseNumber: document.getElementById('addressForm').houseNumber.value || '',
+                    phoneNumber: document.getElementById('addressForm').phoneNumber.value,
+                    housingFormNumber: document.getElementById('addressForm').housingFormNumber.value || '',
+                    housingSequence: document.getElementById('addressForm').housingSequence.value || '',
+                    housingIssueDate: document.getElementById('addressForm').housingIssueDate.value || '',
+                    civilId: document.getElementById('nationalityForm').civilId.value,
+                    civilIdSerial: document.getElementById('nationalityForm').civilIdSerial.value,
+                    civilIdIssuePlace: document.getElementById('nationalityForm').civilIdIssuePlace.value,
+                    civilIdIssueDate: document.getElementById('nationalityForm').civilIdIssueDate.value,
+                    civilIdExpiryDate: document.getElementById('nationalityForm').civilIdExpiryDate.value,
+                    civilIdFamilyNumber: document.getElementById('nationalityForm').civilIdFamilyNumber.value,
+                    nationalityCertificate: document.getElementById('nationalityForm').nationalityCertificate.value || '',
+                    certificateIssueDate: document.getElementById('nationalityForm').certificateIssueDate.value || '',
+                    certificateIssuePlace: document.getElementById('nationalityForm').certificateIssuePlace.value || '',
+                    isEmployee: document.getElementById('nationalityForm').isEmployee.value,
+                    department: document.getElementById('nationalityForm').department.value || '',
+                    isGraduate: document.getElementById('nationalityForm').isGraduate.value,
+                    fullNameArabic: document.getElementById('schoolForm').fullNameArabic.value,
+                    admissionChannel: document.getElementById('schoolForm').admissionChannel.value,
+                    studyBranch: document.getElementById('schoolForm').studyBranch.value,
+                    schoolName: document.getElementById('schoolForm').schoolName.value,
+                    examNumber: document.getElementById('schoolForm').examNumber.value,
+                    graduationYear: document.getElementById('schoolForm').graduationYear.value,
+                    directorateName: document.getElementById('schoolForm').directorateName.value,
+                    specialization: document.getElementById('schoolForm').specialization.value || '',
+                    average: document.getElementById('schoolForm').average.value,
+                    academicAchievement: document.getElementById('schoolForm').academicAchievement.value,
+                    generalSpecialization: document.getElementById('schoolForm').generalSpecialization.value || '',
+                    totalScore: document.getElementById('schoolForm').totalScore.value,
+                    attempt: document.getElementById('schoolForm').attempt.value || '',
+                    failureYears: document.getElementById('schoolForm').failureYears.value || '',
+                    islamic: document.getElementById('schoolForm').islamic.value || '',
+                    arabic: document.getElementById('schoolForm').arabic.value || '',
+                    english: document.getElementById('schoolForm').english.value || '',
+                    math: document.getElementById('schoolForm').math.value || '',
+                    chemistry: document.getElementById('schoolForm').chemistry.value || '',
+                    biology: document.getElementById('schoolForm').biology.value || '',
+                    physics: document.getElementById('schoolForm').physics.value || '',
+                    email: document.getElementById('schoolForm').email.value || '',
+                    pref1: document.getElementById('schoolForm').pref1.value,
+                    pref2: document.getElementById('schoolForm').pref2.value,
+                    pref3: document.getElementById('schoolForm').pref3.value,
+                    pref4: document.getElementById('schoolForm').pref4.value,
+                    pref5: document.getElementById('schoolForm').pref5.value
+                };
+                fetch('https://script.google.com/macros/s/AKfycbwk_5-6mi00o2zKrLZthGt8qDtJC-7YRCTAME99Nibn4uhHk1XCPnRaxrDwTyxGTuPt/exec', {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dataToSave)
+                })
+                .then(() => {
+                    alert('تم حفظ البيانات وإنشاء ملف PDF بنجاح!');
+                    preparePrintData();
+                    openPrintWindow();
+                })
+                .catch(err => {
+                    console.error('فشل في الإرسال:', err);
+                    alert('فشل في إرسال البيانات. يرجى المحاولة لاحقاً.');
+                });
+            });
+            function openPrintWindow() {
+                const printSection = document.getElementById('printSection').innerHTML;
+                const iframe = document.createElement('iframe');
+                iframe.style.position = 'absolute';
+                iframe.style.top = '-1000px';
+                iframe.style.left = '-1000px';
+                iframe.style.width = '1px';
+                iframe.style.height = '1px';
+                iframe.style.opacity = '0';
+                iframe.srcdoc = `
+                    <!DOCTYPE html>
+                    <html>
+                    <head>
+                        <title>بيانات الطالب</title>
+                        <style>
+                            body { font-family: 'Tajawal', sans-serif; direction: rtl; margin: 20px; }
+                            h1, h2 { text-align: center; color: #2c3e50; }
+                            h2 { border-bottom: 2px solid #3498db; padding-bottom: 5px; }
+                            div { margin-bottom: 8px; }
+                            strong { display: inline-block; width: 40%; text-align: right; min-width: 150px; }
+                        </style>
+                    </head>
+                    <body>${printSection}</body>
+                    </html>
+                `;
+                document.body.appendChild(iframe);
+                iframe.onload = function() {
+                    setTimeout(() => {
+                        iframe.contentWindow.print();
+                        setTimeout(() => {
+                            document.body.removeChild(iframe);
+                        }, 500);
+                    }, 500);
+                };
+            }
+            document.getElementById('resetDataFinal').addEventListener('click', function() {
+                if (confirm('هل أنت متأكد أنك تريد إعادة تعيين جميع البيانات؟ سيتم فقدان جميع المعلومات المدخلة.')) {
+                    document.querySelectorAll('form').forEach(form => form.reset());
+                    showTab(1);
+                    document.getElementById('departmentGroup').style.display = 'none';
+                    document.getElementById('printPersonalInfo').innerHTML = '';
+                    document.getElementById('printAddressInfo').innerHTML = '';
+                    document.getElementById('printNationalityInfo').innerHTML = '';
+                    document.getElementById('printSchoolInfo').innerHTML = '';
+                    document.getElementById('printPledgeInfo').innerHTML = '';
+                }
+            });
+            document.getElementById('exitSystem').addEventListener('click', function() {
+                const confirmed = confirm('هل ترغب في الخروج من النظام؟');
+                if (confirmed) {
+                    window.close();
+                    setTimeout(() => {
+                        window.location.href = 'about:blank';
+                    }, 1000);
+                }
+            });
+            function validateForm(formId) {
+                const form = document.getElementById(formId);
+                const inputs = form.querySelectorAll('[required]');
+                let isValid = true;
+                inputs.forEach(input => {
+                    if (!input.value.trim() || (input.type === 'checkbox' && !input.checked)) {
+                        input.style.borderColor = 'red';
+                        if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('error-message')) {
+                            const errorMsg = document.createElement('span');
+                            errorMsg.className = 'error-message';
+                            errorMsg.textContent = 'هذا الحقل مطلوب';
+                            input.parentNode.insertBefore(errorMsg, input.nextSibling);
+                        }
+                        isValid = false;
+                    } else {
+                        input.style.borderColor = '#ddd';
+                        if (input.nextElementSibling && input.nextElementSibling.classList.contains('error-message')) {
+                            input.nextElementSibling.remove();
+                        }
+                    }
+                });
+                if (!isValid) alert('الرجاء ملء جميع الحقول المطلوبة بشكل صحيح.');
+                return isValid;
+            }
+            function preparePrintData() {
+                document.getElementById('printPersonalInfo').innerHTML = '';
+                document.getElementById('printAddressInfo').innerHTML = '';
+                document.getElementById('printNationalityInfo').innerHTML = '';
+                document.getElementById('printSchoolInfo').innerHTML = '';
+                document.getElementById('printPledgeInfo').innerHTML = '';
+                function createPrintRow(label, value) {
+                    const row = document.createElement('div');
+                    const labelElem = document.createElement('strong');
+                    labelElem.textContent = label;
+                    const valueElem = document.createElement('span');
+                    valueElem.textContent = value || 'غير متوفر';
+                    row.appendChild(labelElem);
+                    row.appendChild(document.createTextNode(' : '));
+                    row.appendChild(valueElem);
+                    return row;
+                }
+                // Personal Info
+                const personalInfo = document.getElementById('personalInfoForm');
+                const personalContainer = document.getElementById('printPersonalInfo');
+                personalContainer.appendChild(createPrintRow('الاسم الطالب', personalInfo.studentName.value));
+                personalContainer.appendChild(createPrintRow('اسم الأب', personalInfo.fatherName.value));
+                personalContainer.appendChild(createPrintRow('اسم الجد', personalInfo.grandfatherName.value));
+                personalContainer.appendChild(createPrintRow('اسم الجد الرابع', personalInfo.greatGrandfatherName.value));
+                personalContainer.appendChild(createPrintRow('اسم العائلة (اللقب)', personalInfo.familyName.value));
+                personalContainer.appendChild(createPrintRow('اسم الطالب بالإنجليزية', personalInfo.studentNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم الأب بالإنجليزية', personalInfo.fatherNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم الجد بالإنجليزية', personalInfo.grandfatherNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم الجد الرابع بالإنجليزية', personalInfo.greatGrandfatherNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم الأم', personalInfo.motherName.value));
+                personalContainer.appendChild(createPrintRow('اسم أب الأم', personalInfo.motherFatherName.value));
+                personalContainer.appendChild(createPrintRow('اسم جد الأم', personalInfo.motherGrandfatherName.value));
+                personalContainer.appendChild(createPrintRow('اسم الأم بالإنجليزية', personalInfo.motherNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم أب الأم بالإنجليزية', personalInfo.motherFatherNameEn.value));
+                personalContainer.appendChild(createPrintRow('اسم جد الأم بالإنجليزية', personalInfo.motherGrandfatherNameEn.value));
+                personalContainer.appendChild(createPrintRow('الجنس', personalInfo.gender.value));
+                personalContainer.appendChild(createPrintRow('الحالة الاجتماعية', personalInfo.maritalStatus.value));
+                personalContainer.appendChild(createPrintRow('الجنسية', personalInfo.nationality.value));
+                personalContainer.appendChild(createPrintRow('نوع الجنسية', personalInfo.nationalityType.value));
+                personalContainer.appendChild(createPrintRow('القومية', personalInfo.ethnicity.value));
+                personalContainer.appendChild(createPrintRow('الديانة', personalInfo.religion.value));
+                personalContainer.appendChild(createPrintRow('محل الولادة', personalInfo.birthPlace.value));
+                personalContainer.appendChild(createPrintRow('تاريخ الولادة', formatDate(personalInfo.birthDate.value)));
+                personalContainer.appendChild(createPrintRow('فصيلة الدم', personalInfo.bloodType.value));
+                // Address Info
+                const addressInfo = document.getElementById('addressForm');
+                const addressContainer = document.getElementById('printAddressInfo');
+                addressContainer.appendChild(createPrintRow('المحافظة', addressInfo.province.value));
+                addressContainer.appendChild(createPrintRow('القضاء', addressInfo.district.value));
+                addressContainer.appendChild(createPrintRow('الحي', addressInfo.neighborhood.value));
+                addressContainer.appendChild(createPrintRow('الزقاق', addressInfo.alley.value || 'غير متوفر'));
+                addressContainer.appendChild(createPrintRow('المحلة', addressInfo.area.value || 'غير متوفر'));
+                addressContainer.appendChild(createPrintRow('رقم الدار', addressInfo.houseNumber.value || 'غير متوفر'));
+                addressContainer.appendChild(createPrintRow('رقم الهاتف', addressInfo.phoneNumber.value));
+                addressContainer.appendChild(createPrintRow('رقم استمارة بطاقة السكن', addressInfo.housingFormNumber.value || 'غير متوفر'));
+                addressContainer.appendChild(createPrintRow('التسلسل لبطاقة السكن', addressInfo.housingSequence.value || 'غير متوفر'));
+                addressContainer.appendChild(createPrintRow('تاريخ إصدار بطاقة السكن', formatDate(addressInfo.housingIssueDate.value)));
+                // Nationality Info
+                const nationalityInfo = document.getElementById('nationalityForm');
+                const nationalityContainer = document.getElementById('printNationalityInfo');
+                nationalityContainer.appendChild(createPrintRow('رقم البطاقة الموحدة', nationalityInfo.civilId.value));
+                nationalityContainer.appendChild(createPrintRow('الرقم التسلسلي للبطاقة الموحدة', nationalityInfo.civilIdSerial.value || 'غير متوفر'));
+                nationalityContainer.appendChild(createPrintRow('الجهة المصدرة للبطاقة الموحدة', nationalityInfo.civilIdIssuePlace.value));
+                nationalityContainer.appendChild(createPrintRow('تاريخ إصدار البطاقة الموحدة', formatDate(nationalityInfo.civilIdIssueDate.value)));
+                nationalityContainer.appendChild(createPrintRow('تاريخ انتهاء البطاقة الموحدة', formatDate(nationalityInfo.civilIdExpiryDate.value)));
+                nationalityContainer.appendChild(createPrintRow('رقم العائلة للبطاقة الموحدة', nationalityInfo.civilIdFamilyNumber.value || 'غير متوفر'));
+                nationalityContainer.appendChild(createPrintRow('رقم شهادة الجنسية', nationalityInfo.nationalityCertificate.value || 'غير متوفر'));
+                nationalityContainer.appendChild(createPrintRow('تاريخ إصدار الشهادة', nationalityInfo.certificateIssueDate.value ? formatDate(nationalityInfo.certificateIssueDate.value) : 'غير متوفر'));
+                nationalityContainer.appendChild(createPrintRow('محل إصدار الشهادة', nationalityInfo.certificateIssuePlace.value || 'غير متوفر'));
+                nationalityContainer.appendChild(createPrintRow('هل انت موظف', nationalityInfo.isEmployee.value));
+                if (nationalityInfo.isEmployee.value === 'نعم') {
+                    nationalityContainer.appendChild(createPrintRow('الدائرة التي تعمل بها', nationalityInfo.department.value));
+                }
+                nationalityContainer.appendChild(createPrintRow('هل انت مجاز دراسيا', nationalityInfo.isGraduate.value));
+                // School Info
+                const schoolInfo = document.getElementById('schoolForm');
+                const schoolContainer = document.getElementById('printSchoolInfo');
+                schoolContainer.appendChild(createPrintRow('الاسم الرباعي', schoolInfo.fullNameArabic.value));
+                schoolContainer.appendChild(createPrintRow('نوع قناة القبول', schoolInfo.admissionChannel.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('الفرع الدراسي', schoolInfo.studyBranch.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('اسم المدرسة', schoolInfo.schoolName.value));
+                schoolContainer.appendChild(createPrintRow('الرقم الأمتحاني', schoolInfo.examNumber.value));
+                schoolContainer.appendChild(createPrintRow('سنة التخرج', schoolInfo.graduationYear.value));
+                schoolContainer.appendChild(createPrintRow('اسم المديرية', schoolInfo.directorateName.value));
+                schoolContainer.appendChild(createPrintRow('التحصيل الدراسي', schoolInfo.academicAchievement.value));
+                schoolContainer.appendChild(createPrintRow('التخصص العام', schoolInfo.generalSpecialization.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('التخصص الدقيق', schoolInfo.specialization.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('المعدل', schoolInfo.average.value));
+                schoolContainer.appendChild(createPrintRow('المجموع', schoolInfo.totalScore.value));
+                schoolContainer.appendChild(createPrintRow('المحاولة', schoolInfo.attempt.value || '1'));
+                schoolContainer.appendChild(createPrintRow('عدد سنوات الرسوب', schoolInfo.failureYears.value || '0'));
+                schoolContainer.appendChild(createPrintRow('الإسلامية', schoolInfo.islamic.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('اللغة العربية', schoolInfo.arabic.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('اللغة الإنجليزية', schoolInfo.english.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('الرياضيات', schoolInfo.math.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('الكيمياء', schoolInfo.chemistry.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('الاحياء', schoolInfo.biology.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('الفيزياء', schoolInfo.physics.value || 'غير متوفر'));
+                schoolContainer.appendChild(createPrintRow('الرغبة الأولى', schoolInfo.pref1.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('الرغبة الثانية', schoolInfo.pref2.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('الرغبة الثالثة', schoolInfo.pref3.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('الرغبة الرابعة', schoolInfo.pref4.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('الرغبة الخامسة', schoolInfo.pref5.value || 'غير محدد'));
+                schoolContainer.appendChild(createPrintRow('البريد الإلكتروني', schoolInfo.email.value || 'غير متوفر'));
+                // Pledge Info
+                const pledgeContainer = document.getElementById('printPledgeInfo');
+                const pledges = [
+                    'أتعهد بجلب وثيقة الإعدادية خلال (30) يوم من تاريخ التقديم',
+                    'أتعهد بإكمال إجراءات التسجيل خلال فترة التسجيل المعتمدة ضمن التعليمات الواردة في دليل شؤون الطلبة والتسجيل والكتب الواردة بالتسجيل',
+                    'بخلاف ذلك، أتحمل كافة التبعات القانونية والإدارية الخاصة بتسجيلي في الكلية'
+                ];
+                pledges.forEach(pledge => {
+                    pledgeContainer.appendChild(createPrintRow(pledge, 'نعم'));
+                });
+            }
+            function formatDate(dateString) {
+                if (!dateString) return 'غير متوفر';
+                const date = new Date(dateString);
+                return date.toLocaleDateString('ar-EG');
+            }
+        });
+    </script>
+</body>
+</html>
